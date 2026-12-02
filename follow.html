@@ -68,6 +68,10 @@
     <input type="text" id="name" placeholder="例：山田花子" oninput="build()">
   </section>
 
+  <section data-sc="visit,shindan">
+    <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer"><input type="checkbox" id="first" checked onchange="build()" style="width:22px;height:22px">初回のお客様（Googleの感想のお願いを入れる）</label>
+  </section>
+
   <section data-sc="visit">
     <h2>今日の施術 <small>当てはまるものをタップ</small></h2>
     <div class="chips" id="menu"></div>
@@ -244,6 +248,10 @@ const on = id => [...document.querySelectorAll('#'+id+' .chip.on')].map(c=>c.tex
 const marks = ["①","②","③","④"];
 const stars = n => "●".repeat(n)+"○".repeat(5-n);
 const RESERVE = "ご予約はこちらから → https://lita-lab.bionly.net/";
+// 2026-12-02 莉沙「初回の部分に『よかったら感想を聞かせてください＋リンク』を足したい。Googleの口コミ増やせるように」
+// Googleの決まり＝よい感想の方だけを選ばない。初回の方には全員に同じ文で入れる（review-response.md §5）
+const REVIEW = "よかったら、今日の感想をGoogleに一言聞かせてくださいね☺️\nこれからLita-labを探してくださる方の、道しるべになります。\nhttps://g.page/r/CWCQQcsbBwqEEAE/review\n";
+const isFirst = () => document.getElementById("first").checked;
 
 function build(){
   if(scene==="shindan"){ document.getElementById('preview').textContent = rBuild(); return; }
@@ -268,6 +276,7 @@ function build(){
     t += carePart;
     if(bookedAt) t += "\n次回のご予約："+bookedAt+" にお待ちしています。\n";
     else if(interval) t += "\n次回は "+interval+"後ごろ がおすすめのタイミングです。\n"+RESERVE+"\n";
+    if(isFirst()) t += "\n"+REVIEW;
     t += "\n気になることがあれば、いつでもこのLINEでご相談ください。\n"+seasonPart;
   }
   else if(scene==="day7"){
@@ -447,6 +456,7 @@ function rBuild(){
   if (booked) t += "📅 次回のご予約\n" + booked + " にお待ちしていますね。\n同じところをもう一度見て、変化を一緒に確かめましょう！\n\n";
   else t += "📅 次回は\n" + rNextDate(days) + "ごろがおすすめです。\n同じところをもう一度見て、変化を一緒に確かめましょう！\n" + RESERVE + "\n\n";
   if (photos) t += "このあと、今日一緒に見た頭皮の写真を" + photos + "枚お送りしますね📷\n";
+  if (isFirst()) t += REVIEW + "\n";
   t += "気になることがあれば、いつでもこのLINEで気軽にご相談くださいね。\n";
   t += (staff ? staff + "より\n" : "") + "Lita-lab";
   return t;
